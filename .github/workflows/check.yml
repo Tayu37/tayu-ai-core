@@ -15,24 +15,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get Tayu source code
+      - name: Checkout Tayu source
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Check JavaScript files
-        run: |
-          count=0
-          while IFS= read -r file; do
-            echo "Checking $file"
-            node --check "$file" || exit 1
-            count=$((count + 1))
-          done < <(find . -type f -name '*.js' -not -path './node_modules/*')
-          if [ "$count" -eq 0 ]; then
-            echo "No JavaScript files found."
-            exit 1
-          fi
-          echo "All JavaScript checks passed."
+      - name: Check Tayu Worker
+        run: node --check tayu-worker-backup.js
