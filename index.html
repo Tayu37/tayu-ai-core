@@ -412,6 +412,134 @@ if (history.length === 0) {
   );
 }
 </script>
+<!-- TAYU AI SELF-DEVELOPMENT PANEL -->
+<div id="tayu-dev-panel" style="
+  margin:20px auto;
+  padding:16px;
+  max-width:700px;
+  background:#101827;
+  color:white;
+  border:1px solid #334155;
+  border-radius:14px;
+  font-family:Arial,sans-serif;
+">
+  <h2>🛠️ Tayu Self-Development</h2>
 
+  <p style="color:#cbd5e1">
+    Tayu can read its approved source files and prepare improvement proposals.
+    You remain in control of changes.
+  </p>
+
+  <button id="tayu-read-code">Read My Code</button>
+  <button id="tayu-propose">Ask Tayu to Improve It</button>
+  <button id="tayu-list">View Saved Proposals</button>
+
+  <div id="tayu-dev-status" style="margin-top:15px;color:#93c5fd">
+    Development panel ready.
+  </div>
+
+  <pre id="tayu-dev-output" style="
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    background:#020617;
+    padding:12px;
+    border-radius:8px;
+    max-height:400px;
+    overflow:auto;
+    color:#d1fae5;
+  "></pre>
+</div>
+
+<script>
+(function () {
+  const API = "https://tayu-v5-development.adekunletaiye35.workers.dev";
+
+  const status = document.getElementById("tayu-dev-status");
+  const output = document.getElementById("tayu-dev-output");
+
+  function showStatus(message) {
+    status.textContent = message;
+  }
+
+  async function request(path, body = {}) {
+    const token = localStorage.getItem("tayu_access_token");
+
+    if (!token) {
+      throw new Error("Tayu access token not found. Sign in through the existing Tayu interface first.");
+    }
+
+    const response = await fetch(API + path, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify(body)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed: " + response.status);
+    }
+
+    return data;
+  }
+
+  document.getElementById("tayu-read-code").onclick = async function () {
+    try {
+      showStatus("Tayu is reading its approved source files...");
+      output.textContent = "";
+
+      const data = await request("/dev/read", {
+        paths: ["index.html", "worker.js"]
+      });
+
+      output.textContent = JSON.stringify(data, null, 2);
+      showStatus("Source files retrieved successfully.");
+    } catch (error) {
+      showStatus("Error: " + error.message);
+    }
+  };
+
+  document.getElementById("tayu-propose").onclick = async function () {
+    const task = prompt(
+      "What improvement should Tayu prepare? Describe what you want it to build."
+    );
+
+    if (!task || !task.trim()) return;
+
+    try {
+      showStatus("Tayu is analysing the request and preparing a proposal...");
+      output.textContent = "";
+
+      const data = await request("/dev/propose", {
+        path: "index.html",
+        request: task.trim()
+      });
+
+      output.textContent = JSON.stringify(data, null, 2);
+      showStatus("Proposal created. Review it before approving any changes.");
+    } catch (error) {
+      showStatus("Error: " + error.message);
+    }
+  };
+
+  document.getElementById("tayu-list").onclick = async function () {
+    try {
+      showStatus("Loading saved proposals...");
+      output.textContent = "";
+
+      const data = await request("/dev/proposals", {});
+
+      output.textContent = JSON.stringify(data, null, 2);
+      showStatus("Saved proposals retrieved.");
+    } catch (error) {
+      showStatus("Error: " + error.message);
+    }
+  };
+})();
+</script>
+<!-- END TAYU SELF-DEVELOPMENT PANEL -->
 </body>
 </html>
